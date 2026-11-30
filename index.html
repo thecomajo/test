@@ -458,7 +458,15 @@ body{background:#edf2f9;color:#1e2c44}.merge-mast{background:radial-gradient(ell
 #explorer{background:#edf2f9;--blue:#3458d4;--navy:#253d67;--muted:#52647e;--line:#cbd7e8;--bg:#edf2f9}#explorer .top{background:transparent}#explorer .panel{background:#fff;border-color:#c7d4e6}#explorer .card{background:#fff;border-color:#d2ddec}#explorer .quick{background:#fff;border-color:#c7d4e6}#explorer .quick-title{color:#284575}#explorer .quick-title small{color:#5b6e89}#explorer .hero h2{color:#253d67}#explorer .searchbox{background:#fff;border-color:#aebfdb;box-shadow:0 7px 22px #263f700a}#explorer .go{background:#3458d4}#explorer .go:hover{background:#2849bb}
 #explorer .chip{background:#eef3ff;color:#2c4f96;border-color:#bdcdec}#explorer .chip:nth-child(3n+2){background:#f1efff;color:#5b4a94;border-color:#cdc5ed}#explorer .chip:nth-child(3n){background:#eaf4fa;color:#35687c;border-color:#bcd7e3}#explorer .chip:hover{background:#fff;border-color:#6b89c6}#explorer .source-count{background:#edf2ff;color:#3a58a0}
 #explorer .excel-table th{background:#263f70;color:#fff}#explorer .excel-table tbody tr:nth-child(even){background:#f1f5fb}#explorer .excel-table tbody tr:hover{background:#e8effb}#explorer .excel-table td{padding:10px 11px;color:#26364d;border-color:#dce4ef}#explorer .excel-table-wrap{border-color:#c5d2e5;scrollbar-color:#9eb3d5 #edf2f9}#explorer .excel-filters select,#explorer .excel-filters input{border-color:#bacbe3;color:#273c5c;background:#fff}#explorer .excel-summary,#explorer .notice{color:#52647e}
-#explorer .merge-pick{display:inline-flex;align-items:center;justify-content:center;min-height:25px;height:auto;max-width:100%;width:auto;margin-top:6px;padding:3px 7px;font-size:11px;line-height:1.4;font-weight:600;white-space:nowrap;border:1px solid #b7c8e6;border-radius:6px;background:#edf3ff;color:#345a9b;box-shadow:none;transform:none}#explorer .merge-pick:hover{background:#dfeaff;color:#24467f;border-color:#87a2d5;box-shadow:none;transform:none}#explorer .excel-major-item .merge-pick{margin-top:8px}
+#explorer .merge-pick{display:inline-flex;align-items:center;justify-content:center;min-height:25px;height:auto;max-width:100%;width:auto;margin-top:6px;padding:3px 7px;font-size:11px;line-height:1.4;font-weight:600;white-space:nowrap;border:1px solid #b7c8e6;border-radius:6px;background:#edf3ff;color:#345a9b;box-shadow:none;transform:none}#explorer .merge-pick:hover{background:#dfeaff;color:#24467f;border-color:#87a2d5;box-shadow:none;transform:none}#explorer .excel-major-list{align-items:start;gap:7px}
+#explorer .excel-major-item{padding:8px 10px;border-radius:8px;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+#explorer .excel-major-title{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px}
+#explorer .excel-major-title strong{min-width:0;font-size:13px}
+#explorer .excel-major-title .match-badge{padding:1px 4px;margin:0 0 0 5px;font-size:10px}
+#explorer .excel-major-title .merge-pick{margin:0;min-height:23px;padding:2px 6px}
+#explorer .excel-major-item dl{grid-template-columns:30px minmax(0,1fr);gap:2px 5px;margin:5px 0 0;font-size:12px}
+#explorer .excel-major-item details{margin-top:4px}
+#explorer .excel-major-item summary{font-size:11px}
 #planner .homepageFit{--bg:#edf2f9;--blue:#3458d4;--ink:#1e2c44;--muted:#52647e;--line:#cbd7e8;--green:#5579cf}#planner .homepageFit .card{background:#fff;border-color:#c7d4e6}#planner .homepageFit .stat{background:#f3f6fc;border-color:#d0dced}#planner .homepageFit .stat b{color:#294679}#planner .homepageFit .fixedTermHead{background:#edf2fa}#planner .homepageFit .fixedItem{background:#fff;border-color:#d3ddec}#planner .homepageFit .muted,#planner .homepageFit .small{color:#52647e}.merge-foot{color:#52647e}.merge-foot a{color:#375c9e;border-color:#b5c7e4}
 @media(max-width:650px){.merge-heading .planningHero{width:112px;height:128px;flex:0 0 112px}.merge-heading h1{font-size:27px;letter-spacing:-1.2px}.merge-heading p{font-size:12px}.merge-heading{gap:10px}.merge-mast{padding-bottom:24px}.merge-tab-label small{color:#526782}.merge-tab[aria-selected=true] small{color:#dce6ff}#explorer .excel-table td{padding:9px 10px}}
 
@@ -19048,9 +19056,18 @@ function rowHTML(r){
 }
 
 function majorRowHTML(r){
- const related=r._matchType==='연관 모집단위',note=String(r['비고']||'').trim();
- const courses=r['자료구분']==='common'?'<dt>반영과목</dt><dd>'+excelCell(r['반영과목'])+'</dd>':'<dt>핵심</dt><dd>'+excelCell(r['핵심과목'])+'</dd><dt>권장</dt><dd>'+excelCell(r['권장과목'])+'</dd>';
- return '<div class="excel-major-item"><strong><span class="match-badge'+(related?' related':'')+'">'+esc(r._matchType||'직접 일치')+'</span>'+excelCell(r['대학명'])+' · '+excelCell(r['모집단위'])+'</strong>'+(r['계열']?'<small class="unit-field">'+esc(r['계열'])+'</small>':'')+'<dl>'+courses+'</dl>'+(note&&note!=='-'?'<details><summary>조건·비고 보기'+(r._notes?.length>1?' ('+r._notes.length+'개)':'')+'</summary><div>'+excelCell(note)+'</div></details>':'')+'</div>';
+ const hasText=value=>Boolean(String(value??'').trim().replace(/^[-—–]+$/,''));
+ const fields=r['자료구분']==='common'
+   ? [['반영',r['반영과목']]]
+   : [['핵심',r['핵심과목']],['권장',r['권장과목']]];
+ const courses=fields.filter(([,value])=>hasText(value))
+   .map(([label,value])=>'<dt>'+label+'</dt><dd>'+excelCell(value)+'</dd>').join('');
+ const note=String(r['비고']||'').trim();
+ const matchType=r._matchType==='연관 모집단위'?'<span class="match-badge related">유사 전공</span>':'';
+ return '<div class="excel-major-item"><div class="excel-major-title"><strong>'+excelCell(r['대학명'])+' · '+excelCell(r['모집단위'])+matchType+'</strong></div>'
+   +(courses?'<dl>'+courses+'</dl>':'')
+   +(hasText(note)?'<details><summary>비고'+(r._notes?.length>1?' ('+r._notes.length+'개)':'')+'</summary><div>'+excelCell(note)+'</div></details>':'')
+   +'</div>';
 }
 function bigrams(s){const n=excelNorm(s),out=[];for(let i=0;i<n.length-1;i++)out.push(n.slice(i,i+2));return new Set(out)}
 function similarity(a,b){const A=bigrams(a),B=bigrams(b);if(!A.size||!B.size)return 0;let hit=0;A.forEach(x=>{if(B.has(x))hit++});return hit/Math.max(A.size,B.size)}
