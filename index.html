@@ -538,10 +538,10 @@ body{background:#edf2f9;color:#1e2c44}.merge-mast{background:radial-gradient(ell
 #planner .homepageFit #studentName[aria-invalid=true]{border-color:#b91c1c;background:#fff7f7}
 #planner #studentNameError{margin:0;color:#982323;font-size:13px}
 #planner #studentNameError:empty{display:none}
-#planner .homepageFit label.subject.selected{background:#f0eafb;border-color:#6840a2!important}
-#planner .homepageFit label.subject.selected .subName{color:#3d2663}
-#planner .homepageFit label.subject.selected input[type=checkbox]{accent-color:#6840a2}
-#planner .merge-course[data-selected=true] .merge-course-status{background:#f0eafb;color:#3d2663}
+#planner .homepageFit label.subject.selected{background:#e3f3ef;border-color:#25746c!important}
+#planner .homepageFit label.subject.selected .subName{color:#194941}
+#planner .homepageFit label.subject.selected input[type=checkbox]{accent-color:#25746c}
+#planner .merge-course[data-selected=true] .merge-course-status{background:#e3f3ef;color:#194941}
 #planner .homepageFit .groupHead .badge{gap:0 4px;max-width:100%;flex-wrap:wrap}
 #planner #semesterCourses{gap:18px}
 #planner #semesterCourses .fixedTermGroup[data-term$="-1"]:not(:first-child){margin-top:10px}
@@ -17957,7 +17957,7 @@ function renderSemesterCourses(){
     const total=semesterCreditTotal(items,key);
     const cards=items.map(s=>{
       const note=fixedTermNote(s,key);
-      return `<div class="fixedItem"><div class="subjectTopLine"><b>${esc(s.name)}</b><span class="creditBadge">${s.semesters[key]}학점</span></div><div class="legendBar">${subjectTags(s)}</div>${note?`<span class="termNote">${esc(note)}</span>`:''}</div>`;
+      return `<div class="fixedItem" data-fixed-course="${esc(s.id)}" tabindex="-1"><div class="subjectTopLine"><b>${esc(s.name)}</b><span class="creditBadge">${s.semesters[key]}학점</span></div><div class="legendBar">${subjectTags(s)}</div>${note?`<span class="termNote">${esc(note)}</span>`:''}</div>`;
     }).join('');
     const choices=orderedGroups
       .filter(([,subjects])=>SEM_KEYS.find(k=>subjects[0].semesters[k]>0)===key)
@@ -19119,7 +19119,7 @@ const rowRegistry=[];const rowIds=new WeakMap();
 function planButton(r){if(!rowIds.has(r)){rowIds.set(r,rowRegistry.length);rowRegistry.push(r);}return '<button type="button" class="merge-pick" data-plan-row="'+rowIds.get(r)+'">이 모집단위로 설계</button>';}
 const originalRow=rowHTML;rowHTML=function(r){return originalRow(r).replace('</strong>','</strong><br>'+planButton(r));};
 const originalMajorRow=majorRowHTML;majorRowHTML=function(r){return originalMajorRow(r).replace('</strong>','</strong>'+planButton(r));};
-const originalShow=show;show=function(m){currentMajor=m;originalShow(m);let action=document.getElementById('majorPlanAction');if(!action){action=document.createElement('div');action.id='majorPlanAction';action.className='merge-action';document.querySelector('#explorer .hero-choice').after(action);}action.innerHTML='<div><strong>추천과목을 나의 학업계획에 연결해 보세요.</strong><p>핵심·권장·참고 구분과 과목별 근거를 함께 가져옵니다.</p></div><button type="button" class="merge-primary" id="useMajorPlan">이 전공으로 과목 설계</button>';document.getElementById('useMajorPlan').onclick=()=>{const plan=representativeCoursePlan(m);window.MergeApp.receive({title:m['세부학과'],kind:'전공별 종합 추천',items:['A','B','C'].flatMap(level=>plan[level].map(x=>({...x,level})))})};};
+const originalShow=show;show=function(m){currentMajor=m;originalShow(m);let action=document.getElementById('majorPlanAction');if(!action){action=document.createElement('div');action.id='majorPlanAction';action.className='merge-action';document.querySelector('#explorer .hero-choice').after(action);}action.innerHTML='<div><strong>추천과목을 나의 학업계획에 연결해 보세요.</strong><p>기존 과목 선택을 해제하고 이 전공의 핵심·권장 과목을 반영합니다.</p></div><button type="button" class="merge-primary" id="useMajorPlan">이 전공으로 과목 설계</button>';document.getElementById('useMajorPlan').onclick=()=>{const plan=representativeCoursePlan(m);window.MergeApp.receive({title:m['세부학과'],kind:'전공별 종합 추천',items:['A','B','C'].flatMap(level=>plan[level].map(x=>({...x,level})))},{replaceChoices:true})};};
 document.getElementById('explorer').addEventListener('click',e=>{const b=e.target.closest('[data-plan-row]');if(!b)return;const r=rowRegistry[Number(b.dataset.planRow)];if(!r)return;const d=rowSubjectData(r);window.MergeApp.receive({title:r['대학명']+' · '+r['모집단위'],kind:r['자료구분']==='common'?'대학 반영과목':'대학별 원문 권장과목',note:r['비고']||'',raw:[r['핵심과목']?'핵심: '+r['핵심과목']:'',r['권장과목']?'권장: '+r['권장과목']:'',r['반영과목']?'반영과목: '+r['반영과목']:''].filter(Boolean).join('\n'),items:[...d.core].map(label=>({label,level:'A',source:r['대학명'],sourceLevel:'핵심'})).concat([...d.recommended,...d.common].map(label=>({label,level:'B',source:r['대학명'],sourceLevel:d.common.has(label)?'반영과목':'권장'})))})});
 renderExcelRows();
 window.Explorer={find:matches,show,majors};
@@ -19145,7 +19145,7 @@ for(const item of items){
   const details=[item.source,item.sourceLevel,item.majorLinked?'전공 연계':item.linked?'계열 연계':'',fixed?'지정 과목으로 자동 이수':''].filter(Boolean).join(' · ');
   const content=esc(label)+schoolName+' <small class="merge-course-status">'+status+'</small>';
   const attrs=' class="merge-course" data-selected="'+chosen+'" data-available="'+available+'" title="'+esc(details)+'"';
-  const chip=available&&!fixed
+  const chip=available
     ? '<button type="button" data-course="'+esc(label)+'"'+attrs+'>'+content+'</button>'
     : '<span'+attrs+'>'+content+'</span>';
   (rows[level]||rows.B).push(chip);
@@ -19164,13 +19164,13 @@ window.MergeApp={
     const {title,kind}=goal;
     return title.includes(' · ')&&kind?.startsWith('대학')?title.split(' · ').slice(1).join(' · '):title;
   },
-  receive(next){
-    const changingMajor=goal!==null&&goal.title!==next.title;
+  receive(next,{replaceChoices=false}={}){
+    const shouldReplaceChoices=replaceChoices||(goal!==null&&goal.title!==next.title);
     goal=next;
     $('applyReport').hidden=true;
     $('applyReport').textContent='';
     switchView('planner');
-    if(changingMajor){
+    if(shouldReplaceChoices){
       P.clear(false);
       applyRecommendations();
       return;
@@ -19190,13 +19190,15 @@ $('goalCourses').onclick=e=>{
   const subject=item.subjects.find(s=>selected.has(s.id))
     ||item.subjects.find(s=>s.selectGroup!=='지정')
     ||item.subjects[0];
-  const card=subject&&document.getElementById('card-'+subject.id);
+  if(!subject)return;
+  const card=subject.selectGroup==='지정'
+    ? document.querySelector('[data-fixed-course="'+CSS.escape(subject.id)+'"]')
+    : document.getElementById('card-'+subject.id);
   if(!card)return;
   const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   card.scrollIntoView({behavior:reduceMotion?'instant':'smooth',block:'center'});
-  card.querySelector('input')?.focus({preventScroll:true});
+  (card.querySelector('input')||card).focus({preventScroll:true});
   courseHighlight?.cancel();
-  if(item.level!=='A'&&item.level!=='B')return;
   const ring={outline:'3px solid #ea580c',outlineOffset:'-3px'};
   const dim={...ring,outlineColor:'transparent'};
   const frames=reduceMotion?[ring,ring]:[
