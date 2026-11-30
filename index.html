@@ -575,7 +575,7 @@ body{background:#edf2f9;color:#1e2c44}.merge-mast{background:radial-gradient(ell
   <section class="card section">
     <div class="student-name-field">
       <label for="studentName">학생 이름 입력 <span class="student-name-required" aria-hidden="true">필수</span></label>
-      <input id="studentName" name="studentName" type="text" autocomplete="name" placeholder="예: 김민준" aria-describedby="studentNameError" required>
+      <input id="studentName" name="studentName" type="text" autocomplete="name" placeholder="예: 코마조" aria-describedby="studentNameError" required>
       <p id="studentNameError" role="alert"></p>
     </div>
     <section class="pdf-submit-box noPrint" aria-label="PDF 저장 및 제출"><div class="pdf-submit-top"><div class="pdf-submit-head"><h3>PDF로 제출하기</h3><div class="pdf-drag-hint">
@@ -19751,9 +19751,9 @@ window.REPORT_FONT_BASE64="AAEAAAASAQAABAAgQkFTRULjT+4AKQ7QAAAA3kdQT1O0FwoDACkPs
   });
   function readStudentName(){
     const name=nameField.value.trim();
-    if(/\p{L}/u.test(name))return name;
+    if(name)return name;
     nameField.setAttribute('aria-invalid','true');
-    nameError.textContent=name?'번호 대신 학생 이름을 입력해 주세요.':'학생 이름을 입력해 주세요.';
+    nameError.textContent='학생 이름 또는 학번을 입력해 주세요.';
     nameField.focus();
     return '';
   }
